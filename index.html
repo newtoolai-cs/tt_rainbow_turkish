@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Canlı Hediye Al</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+  }
+
+  .screen {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px 50px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, #4dd84d 0%, #22c97a 28%, #00b89e 55%, #009ec8 78%, #4e8fe6 100%);
+    background-size: 300% 300%;
+    animation: rainbowShift 5s ease infinite;
+  }
+
+  @keyframes rainbowShift {
+    0%   { background-position: 0% 0%; filter: hue-rotate(0deg); }
+    50%  { background-position: 100% 100%; filter: hue-rotate(60deg); }
+    100% { background-position: 0% 0%; filter: hue-rotate(0deg); }
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .content {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gift-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin-bottom: 28px;
+    flex-shrink: 0;
+  }
+
+  .bow-left {
+    position: absolute; bottom: 108px; left: 18px;
+    width: 40px; height: 30px; background: #e02858;
+    border-radius: 50% 50% 50% 0; transform: rotate(-25deg);
+  }
+  .bow-right {
+    position: absolute; bottom: 108px; right: 14px;
+    width: 40px; height: 30px; background: #b81e46;
+    border-radius: 50% 50% 0 50%; transform: rotate(25deg);
+  }
+  .bow-center {
+    position: absolute; bottom: 112px; left: 50%;
+    transform: translateX(-50%);
+    width: 20px; height: 20px;
+    background: #e02858; border-radius: 50%; z-index: 2;
+  }
+  .gift-lid {
+    position: absolute; bottom: 86px; left: 50%;
+    transform: translateX(-50%);
+    width: 106px; height: 26px;
+    background: #f2f2f2; border-radius: 5px; border: 3px solid #ddd;
+  }
+  .gift-lid-ribbon {
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 16px; transform: translateX(-50%); background: #e02858;
+  }
+  .gift-box {
+    position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100px; height: 88px;
+    background: #f2f2f2; border-radius: 6px; border: 3px solid #ddd;
+  }
+  .gift-ribbon-v {
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 16px; transform: translateX(-50%); background: #e02858;
+  }
+  .gift-ribbon-h {
+    position: absolute; top: 50%; left: 0; right: 0;
+    height: 16px; transform: translateY(-50%); background: #e02858;
+  }
+
+  h1 {
+    font-size: clamp(22px, 7vw, 30px);
+    font-weight: 900; color: #111;
+    text-align: center; line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  .main-text {
+    font-size: clamp(14px, 4vw, 16px);
+    font-weight: 700; color: #111;
+    text-align: center; line-height: 1.55; margin-bottom: 20px;
+  }
+  .divider {
+    width: 100%; height: 1px;
+    background: rgba(0,0,0,0.2); margin-bottom: 18px;
+  }
+  .legal-text {
+    font-size: clamp(12px, 3.5vw, 14px);
+    font-weight: 500; color: #111;
+    text-align: center; line-height: 1.65; margin-bottom: 32px;
+  }
+  .legal-text strong { font-weight: 800; }
+
+  .btn {
+    width: 100%;
+    padding: clamp(16px, 5vw, 20px);
+    background: linear-gradient(90deg, #e02858, #f04570);
+    border: none; border-radius: 50px;
+    font-size: clamp(17px, 5vw, 20px);
+    font-weight: 800; color: #fff;
+    cursor: pointer; font-family: inherit;
+    animation: pulse 2s ease-in-out infinite;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  @keyframes pulse {
+    0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(224,40,88,0.55); }
+    50%  { transform: scale(1.04); box-shadow: 0 0 0 16px rgba(224,40,88,0); }
+    100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(224,40,88,0); }
+  }
+</style>
+</head>
+<body>
+<div class="screen">
+  <canvas id="c"></canvas>
+
+  <div class="content">
+    <div class="gift-wrap" id="gift">
+      <div class="bow-left"></div>
+      <div class="bow-right"></div>
+      <div class="bow-center"></div>
+      <div class="gift-lid"><div class="gift-lid-ribbon"></div></div>
+      <div class="gift-box">
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-ribbon-h"></div>
+      </div>
+    </div>
+
+    <h1>Canlı Yayında Hediye Al</h1>
+    <p class="main-text">İzleyicilerinden Hediye almaya başlamak ve içeriğinden gelir elde etmek için CANLI yayın yap.</p>
+    <div class="divider"></div>
+    <p class="legal-text">Uygun hesapların iyi durumda olması, <strong>Topluluk Kurallarımıza</strong> uyması, <strong>Hizmet Şartlarını</strong>, <strong>Gizlilik Politikasını</strong> ve <strong>Ödül Politikasını</strong> kabul etmesi gerekir.</p>
+    <button class="btn" id="btn">Kabul Et</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H, giftX, giftY;
+const particles = [];
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  const gift = document.getElementById('gift');
+  const r = gift.getBoundingClientRect();
+  giftX = r.left + r.width / 2;
+  giftY = r.top  + r.height * 0.25;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COIN_COLORS = ['#f5c518','#ffda00','#ffc400','#e6ac00','#ffe066'];
+const CONF_COLORS = ['#ff6ec7','#ffcc00','#4cde4c','#00b8d4','#f04570',
+                     '#a855f7','#ff7043','#5b8dee','#fff176','#00e5a0'];
+
+function makeCoin() {
+  const angle = -(Math.PI * 0.5) + (Math.random() - 0.5) * 1.4;
+  const speed = Math.random() * 5 + 4;
+  return {
+    type: 'coin',
+    x: giftX + (Math.random() - 0.5) * 24,
+    y: giftY,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    r: Math.random() * 8 + 8,
+    color: COIN_COLORS[Math.floor(Math.random() * COIN_COLORS.length)],
+    rot: Math.random() * Math.PI * 2,
+    rotV: (Math.random() - 0.5) * 0.18,
+    alpha: 1,
+    life: 0,
+    maxLife: Math.random() * 60 + 70,
+    gravity: 0.22,
+  };
+}
+
+function makeConfetti(x, y) {
+  return {
+    type: 'conf',
+    x: x !== undefined ? x : Math.random() * W,
+    y: y !== undefined ? y : -10,
+    vx: (Math.random() - 0.5) * 6,
+    vy: Math.random() * 3 + 2,
+    w: Math.random() * 10 + 5,
+    h: Math.random() * 5 + 4,
+    color: CONF_COLORS[Math.floor(Math.random() * CONF_COLORS.length)],
+    rot: Math.random() * Math.PI,
+    rotV: (Math.random() - 0.5) * 0.2,
+    alpha: 1,
+    life: 0,
+    maxLife: Math.random() * 100 + 100,
+    gravity: 0.06,
+  };
+}
+
+let coinTimer = 0;
+function spawnCoins(dt) {
+  coinTimer += dt;
+  if (coinTimer > 220) {
+    coinTimer = 0;
+    particles.push(makeCoin());
+    if (Math.random() < 0.5) particles.push(makeCoin());
+  }
+}
+
+document.getElementById('btn').addEventListener('click', function() {
+  this.style.animation = 'none';
+  this.style.transform = 'scale(0.93)';
+  setTimeout(() => {
+    this.style.transform = 'scale(1.08)';
+    setTimeout(() => {
+      this.style.transform = '';
+      this.style.animation = 'pulse 2s ease-in-out infinite';
+    }, 130);
+  }, 90);
+
+  const r = this.getBoundingClientRect();
+  const bx = r.left + r.width / 2;
+  const by = r.top;
+  for (let i = 0; i < 130; i++) {
+    const p = makeConfetti(
+      bx + (Math.random() - 0.5) * r.width * 0.8,
+      by
+    );
+    p.vy = -(Math.random() * 6 + 2);
+    p.gravity = 0.14;
+    particles.push(p);
+  }
+});
+
+function drawCoin(p) {
+  ctx.save();
+  ctx.globalAlpha = p.alpha;
+  ctx.translate(p.x, p.y);
+  const squeeze = Math.abs(Math.cos(p.rot * 2.5));
+  ctx.scale(Math.max(squeeze, 0.12), 1);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, p.r, p.r, 0, 0, Math.PI * 2);
+  ctx.fillStyle = p.color;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  if (squeeze > 0.35) {
+    ctx.scale(1 / Math.max(squeeze, 0.12), 1);
+    ctx.fillStyle = '#7a5800';
+    ctx.font = `bold ${p.r * 1}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('$', 0, 1);
+  }
+  ctx.restore();
+}
+
+function drawConf(p) {
+  ctx.save();
+  ctx.globalAlpha = p.alpha;
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  ctx.fillStyle = p.color;
+  ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+  ctx.restore();
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = now - last;
+  last = now;
+  ctx.clearRect(0, 0, W, H);
+  spawnCoins(dt);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x  += p.vx;
+    p.y  += p.vy;
+    p.vy += p.gravity;
+    p.rot += p.rotV;
+    p.life++;
+    p.alpha = Math.max(0, 1 - p.life / p.maxLife);
+    if (p.type === 'coin') drawCoin(p);
+    else drawConf(p);
+    if (p.life >= p.maxLife || p.y > H + 30) particles.splice(i, 1);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
